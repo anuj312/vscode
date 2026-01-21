@@ -51,42 +51,50 @@ const SectorOverview = () => {
     if (!marketData?.sectors) return null;
 
     const sectors = Object.values(marketData.sectors);
+    
+    // Sort by net_pressure (highest to lowest)
+    const sortedSectors = sectors.sort((a, b) => b.net_pressure - a.net_pressure);
+    
     const maxPressure = Math.max(...sectors.map(s => Math.abs(s.net_pressure)), 1);
 
-    return sectors.map((sector) => {
+    return sortedSectors.map((sector, index) => {
       const isBuying = sector.net_pressure >= 0;
-      const barHeight = getBarHeight(sector.net_pressure, maxPressure);
+      const barWidth = (Math.abs(sector.net_pressure) / maxPressure) * 100;
+      const normalizedWidth = Math.max(barWidth, 5); // Minimum 5% width
 
       return (
         <div 
           key={sector.sector} 
-          className="histogram-container"
+          className="histogram-row"
           onClick={() => handleSectorClick(sector.sector)}
           data-testid={`histogram-${sector.sector}`}
         >
-          <div className="histogram-bar-wrapper">
-            <div 
-              className={`histogram-bar ${isBuying ? 'buying' : 'selling'}`}
-              style={{ height: `${barHeight}%` }}
-              data-testid={`histogram-bar-${sector.sector}`}
-            >
-              <div className="bar-value">
-                {isBuying ? '+' : ''}{sector.net_pressure.toFixed(1)}
-              </div>
-            </div>
+          <div className="histogram-rank">
+            <span className={index < 3 ? 'rank-top' : 'rank-normal'}>#{index + 1}</span>
           </div>
-          <div className="histogram-label">
+          <div className="histogram-info">
             <div className="sector-name-label">{sector.sector}</div>
             <div className="stock-count-label">{sector.stock_count} stocks</div>
           </div>
-          <div className="histogram-details">
-            <div className="detail-item buying-detail">
-              <span className="detail-icon">▲</span>
-              <span>{sector.total_buying.toFixed(1)}</span>
+          <div className="histogram-bar-horizontal-wrapper">
+            <div 
+              className={`histogram-bar-horizontal ${isBuying ? 'buying' : 'selling'}`}
+              style={{ width: `${normalizedWidth}%` }}
+              data-testid={`histogram-bar-${sector.sector}`}
+            >
+              <span className="bar-value-horizontal">
+                {isBuying ? '+' : ''}{sector.net_pressure.toFixed(1)}
+              </span>
             </div>
-            <div className="detail-item selling-detail">
-              <span className="detail-icon">▼</span>
-              <span>{sector.total_selling.toFixed(1)}</span>
+          </div>
+          <div className="histogram-metrics">
+            <div className="metric-small buying-metric">
+              <span className="metric-icon">▲</span>
+              <span className="metric-text">{sector.total_buying.toFixed(1)}</span>
+            </div>
+            <div className="metric-small selling-metric">
+              <span className="metric-icon">▼</span>
+              <span className="metric-text">{sector.total_selling.toFixed(1)}</span>
             </div>
           </div>
         </div>
