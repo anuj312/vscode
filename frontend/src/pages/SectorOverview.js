@@ -119,8 +119,11 @@ const SectorOverview = () => {
   return (
     <div className="trading-dashboard" data-testid="trading-dashboard">
       <div className="dashboard-header">
-        <div className="header-title">
+        <div className="performance-title">
           <h1>LIVE SECTOR ANALYSIS</h1>
+          <button className="view-toggle" onClick={() => navigate('/rfactor')}>
+            Switch to Performance View
+          </button>
           <p className="subtitle">Click on any sector to view detailed stock analysis</p>
         </div>
         <div className="status-indicator" data-testid="connection-status">
