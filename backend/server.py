@@ -163,6 +163,56 @@ def calculate_rfactor(symbol_data):
     
     return rfactor
 
+# Symbol to token mapping (common NSE stocks)
+SYMBOL_TOKEN_MAP = {
+    'RELIANCE': 738561, 'TCS': 2953217, 'INFY': 408065, 'TATASTEEL': 3465729,
+    'SBIN': 348929, 'HDFCBANK': 975873, 'ICICIBANK': 1270529, 'AXISBANK': 5215745,
+    'HINDALCO': 779521, 'JSWSTEEL': 2952193
+}
+
+# Reverse mapping
+TOKEN_SYMBOL_MAP = {v: k for k, v in SYMBOL_TOKEN_MAP.items()}
+
+async def generate_mock_data():
+    """Generate mock market data for demonstration"""
+    import random
+    
+    while True:
+        try:
+            # Generate mock data for all symbols
+            for sector_name, symbols in SECTOR_DEFINITIONS.items():
+                for symbol in symbols[:5]:  # Limit to 5 stocks per sector
+                    # Create a pseudo-token
+                    token = hash(symbol) % 1000000
+                    
+                    # Initialize if not exists
+                    if stock_data[token]['open_price'] == 0:
+                        base_price = random.uniform(100, 5000)
+                        stock_data[token]['open_price'] = base_price
+                        stock_data[token]['last_price'] = base_price
+                        stock_data[token]['symbol'] = symbol
+                    
+                    # Simulate price movement
+                    current_price = stock_data[token]['last_price']
+                    price_change = random.uniform(-2, 2)  # ±2% change
+                    new_price = current_price * (1 + price_change / 100)
+                    
+                    # Update stock data
+                    stock_data[token]['last_price'] = new_price
+                    stock_data[token]['volume'] = random.randint(10000, 1000000)
+                    
+                    # Add tick
+                    stock_data[token]['ticks'].append({
+                        'price': new_price,
+                        'volume': stock_data[token]['volume'],
+                        'timestamp': datetime.now(timezone.utc)
+                    })
+            
+            await asyncio.sleep(2)  # Update every 2 seconds
+        except Exception as e:
+            logger.error(f"Error generating mock data: {e}")
+            await asyncio.sleep(5)
+
 def calculate_sector_analysis():
     """Calculate sector-level buying/selling pressure and top stocks"""
     sector_analysis = {}
@@ -174,36 +224,48 @@ def calculate_sector_analysis():
         total_selling = 0
         
         for symbol in symbols:
-            # Find matching stock data (we need to map symbols to tokens)
-            matching_stocks = [(token, data) for token, data in stock_data.items() if data['last_price'] > 0]
+            # Find matching stock data by symbol
+            token = None
+            data = None
             
-            if matching_stocks:
-                # For demo, use available data
-                for token, data in matching_stocks[:len(symbols)]:
-                    if data['open_price'] > 0:
-                        price_change = data['last_price'] - data['open_price']
-                        price_change_pct = (price_change / data['open_price'] * 100) if data['open_price'] > 0 else 0
-                        
-                        rfactor = calculate_rfactor(data)
-                        
-                        stock_info = {
-                            'symbol': symbol,
-                            'last_price': data['last_price'],
-                            'open_price': data['open_price'],
-                            'price_change': price_change,
-                            'price_change_pct': price_change_pct,
-                            'volume': data['volume'],
-                            'rfactor': rfactor,
-                            'sector': sector_name
-                        }
-                        
-                        sector_stocks.append(stock_info)
-                        all_stocks.append(stock_info)
-                        
-                        if price_change > 0:
-                            total_buying += abs(price_change_pct) * rfactor
-                        else:
-                            total_selling += abs(price_change_pct) * rfactor
+            # Check if we have real data from Kite
+            if symbol in SYMBOL_TOKEN_MAP:
+                real_token = SYMBOL_TOKEN_MAP[symbol]
+                if real_token in stock_data and stock_data[real_token]['last_price'] > 0:
+                    token = real_token
+                    data = stock_data[real_token]
+            
+            # Otherwise check mock data
+            if not data:
+                mock_token = hash(symbol) % 1000000
+                if mock_token in stock_data and stock_data[mock_token]['last_price'] > 0:
+                    token = mock_token
+                    data = stock_data[mock_token]
+            
+            if data and data['open_price'] > 0:
+                price_change = data['last_price'] - data['open_price']
+                price_change_pct = (price_change / data['open_price'] * 100) if data['open_price'] > 0 else 0
+                
+                rfactor = calculate_rfactor(data)
+                
+                stock_info = {
+                    'symbol': symbol,
+                    'last_price': data['last_price'],
+                    'open_price': data['open_price'],
+                    'price_change': price_change,
+                    'price_change_pct': price_change_pct,
+                    'volume': data['volume'],
+                    'rfactor': rfactor,
+                    'sector': sector_name
+                }
+                
+                sector_stocks.append(stock_info)
+                all_stocks.append(stock_info)
+                
+                if price_change > 0:
+                    total_buying += abs(price_change_pct) * rfactor
+                else:
+                    total_selling += abs(price_change_pct) * rfactor
         
         if sector_stocks:
             net_pressure = total_buying - total_selling
