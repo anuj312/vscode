@@ -116,6 +116,79 @@ const SectorPerformance = () => {
       <div className="bars-container">
         {renderBars()}
       </div>
+
+      <div className="stats-cards-container">
+        <div className="stat-card">
+          <h3 className="stat-card-title">🔥 TOP 10 R-FACTOR STOCKS</h3>
+          <div className="stat-list">
+            {marketData.sectors && Object.values(marketData.sectors)
+              .flatMap(sector => sector.stocks)
+              .sort((a, b) => b.rfactor - a.rfactor)
+              .slice(0, 10)
+              .map((stock, idx) => (
+                <div key={`top-${stock.symbol}`} className="stat-item" data-testid={`top-rfactor-${stock.symbol}`}>
+                  <div className="stat-rank">#{idx + 1}</div>
+                  <div className="stat-info">
+                    <div className="stat-symbol">{stock.symbol}</div>
+                    <div className="stat-sector">{stock.sector}</div>
+                  </div>
+                  <div className={`stat-change ${stock.price_change_pct >= 0 ? 'positive' : 'negative'}`}>
+                    {stock.price_change_pct >= 0 ? '+' : ''}{stock.price_change_pct.toFixed(2)}%
+                  </div>
+                  <div className="stat-rfactor high">{stock.rfactor}</div>
+                </div>
+              ))}
+          </div>
+        </div>
+
+        <div className="stat-card">
+          <h3 className="stat-card-title">❄️ BOTTOM 10 R-FACTOR STOCKS</h3>
+          <div className="stat-list">
+            {marketData.sectors && Object.values(marketData.sectors)
+              .flatMap(sector => sector.stocks)
+              .sort((a, b) => a.rfactor - b.rfactor)
+              .slice(0, 10)
+              .map((stock, idx) => (
+                <div key={`bottom-${stock.symbol}`} className="stat-item" data-testid={`bottom-rfactor-${stock.symbol}`}>
+                  <div className="stat-rank">#{idx + 1}</div>
+                  <div className="stat-info">
+                    <div className="stat-symbol">{stock.symbol}</div>
+                    <div className="stat-sector">{stock.sector}</div>
+                  </div>
+                  <div className={`stat-change ${stock.price_change_pct >= 0 ? 'positive' : 'negative'}`}>
+                    {stock.price_change_pct >= 0 ? '+' : ''}{stock.price_change_pct.toFixed(2)}%
+                  </div>
+                  <div className="stat-rfactor low">{stock.rfactor}</div>
+                </div>
+              ))}
+          </div>
+        </div>
+
+        <div className="stat-card">
+          <h3 className="stat-card-title">💥 TOP 10 VOLUME SPIKE STOCKS</h3>
+          <div className="stat-list">
+            {marketData.sectors && Object.values(marketData.sectors)
+              .flatMap(sector => sector.stocks)
+              .sort((a, b) => b.volume_spike_pct - a.volume_spike_pct)
+              .slice(0, 10)
+              .map((stock, idx) => (
+                <div key={`vol-${stock.symbol}`} className="stat-item" data-testid={`top-volume-${stock.symbol}`}>
+                  <div className="stat-rank">#{idx + 1}</div>
+                  <div className="stat-info">
+                    <div className="stat-symbol">{stock.symbol}</div>
+                    <div className="stat-sector">{stock.sector}</div>
+                  </div>
+                  <div className={`stat-change ${stock.price_change_pct >= 0 ? 'positive' : 'negative'}`}>
+                    {stock.price_change_pct >= 0 ? '+' : ''}{stock.price_change_pct.toFixed(2)}%
+                  </div>
+                  <div className="stat-volume-spike">
+                    +{stock.volume_spike_pct.toFixed(0)}%
+                  </div>
+                </div>
+              ))}
+          </div>
+        </div>
+      </div>
     </div>
   );
 };
