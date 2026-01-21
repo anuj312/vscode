@@ -782,10 +782,23 @@
   font-weight: 600;
   color: #94a3b8;
   text-align: center;
-  min-height: 36px;
+  min-height: 48px;
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
+  gap: 0.25rem;
+}
+
+.sector-label {
+  color: #e2e8f0;
+  font-size: 0.85rem;
+}
+
+.rfactor-label {
+  color: #10b981;
+  font-size: 0.75rem;
+  font-weight: 700;
 }
 
 @media (max-width: 768px) {
