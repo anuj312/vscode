@@ -136,7 +136,7 @@ def on_error(ws, code, reason):
 def calculate_rfactor(symbol_data):
     """Calculate R-Factor for institutional money flow detection"""
     if len(symbol_data['ticks']) < 2:
-        return 0
+        return 0, 0  # Return rfactor and volume_spike_pct
     
     ticks = list(symbol_data['ticks'])
     
@@ -145,7 +145,7 @@ def calculate_rfactor(symbol_data):
     last_price = ticks[-1]['price']
     
     if first_price == 0:
-        return 0
+        return 0, 0
     
     price_change_pct = abs((last_price - first_price) / first_price * 100)
     
@@ -154,6 +154,9 @@ def calculate_rfactor(symbol_data):
     avg_volume = sum([t['volume'] for t in ticks]) / len(ticks) if len(ticks) > 0 else 1
     volume_ratio = recent_volume / avg_volume if avg_volume > 0 else 1
     
+    # Calculate volume spike percentage
+    volume_spike_pct = ((volume_ratio - 1) * 100) if volume_ratio > 0 else 0
+    
     # Tick frequency (consistency)
     tick_frequency = len(ticks) / 100  # Normalized by max ticks stored
     
@@ -161,7 +164,7 @@ def calculate_rfactor(symbol_data):
     rfactor = (price_change_pct * 0.5 + volume_ratio * 3 + tick_frequency * 2)
     rfactor = min(max(int(rfactor), 1), 10)  # Clamp between 1-10
     
-    return rfactor
+    return rfactor, volume_spike_pct
 
 # Symbol to token mapping (common NSE stocks)
 SYMBOL_TOKEN_MAP = {
