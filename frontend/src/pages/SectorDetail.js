@@ -108,6 +108,7 @@ const SectorDetail = () => {
               <th>CHANGE</th>
               <th>CHANGE %</th>
               <th>VOLUME</th>
+              <th>VOL SPIKE %</th>
               <th>R-FACTOR</th>
             </tr>
           </thead>
@@ -142,6 +143,11 @@ const SectorDetail = () => {
                   </td>
                   <td>
                     <div style={{ color: '#94a3b8' }}>{stock.volume.toLocaleString()}</div>
+                  </td>
+                  <td>
+                    <div className={`volume-spike ${stock.volume_spike_pct >= 100 ? 'spike-high' : stock.volume_spike_pct >= 50 ? 'spike-medium' : 'spike-normal'}`}>
+                      {stock.volume_spike_pct >= 0 ? '+' : ''}{formatNumber(stock.volume_spike_pct)}%
+                    </div>
                   </td>
                   <td>
                     <div className={`rfactor-badge ${getRFactorClass(stock.rfactor)}`}>
