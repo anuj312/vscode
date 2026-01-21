@@ -169,6 +169,21 @@
   font-family: 'IBM Plex Mono', monospace;
 }
 
+.stock-count-label .rfactor-high {
+  color: #10b981;
+  font-weight: 700;
+}
+
+.stock-count-label .rfactor-medium {
+  color: #fbbf24;
+  font-weight: 700;
+}
+
+.stock-count-label .rfactor-low {
+  color: #ef4444;
+  font-weight: 700;
+}
+
 /* Horizontal Histogram Styles */
 .histograms-horizontal-container {
   display: flex;
