@@ -253,21 +253,40 @@ def start_kite_websocket():
     kws.on_close = on_close
     kws.on_error = on_error
     
-    # Subscribe to tokens (using NSE tokens - these are examples)
-    # In production, you'd fetch these from Kite API
-    tokens = [256265, 408065, 340481]  # Example tokens for RELIANCE, TCS, INFY
+    # Common NSE stock tokens - this is a representative list
+    # In production, fetch from Kite instruments API
+    tokens = [
+        738561,   # RELIANCE
+        2953217,  # TCS
+        408065,   # INFY
+        3465729,  # TATASTEEL
+        348929,   # SBIN
+        975873,   # HDFCBANK
+        1270529,  # ICICIBANK
+        5215745,  # AXISBANK
+        779521,   # HINDALCO
+        2952193,  # JSWSTEEL
+    ]
     
     def on_connect_subscribe(ws, response):
-        logger.info("Subscribing to tokens...")
-        ws.subscribe(tokens)
-        ws.set_mode(ws.MODE_FULL, tokens)
+        logger.info(f"Subscribing to {len(tokens)} tokens...")
+        try:
+            ws.subscribe(tokens)
+            ws.set_mode(ws.MODE_FULL, tokens)
+            logger.info("Successfully subscribed to tokens")
+        except Exception as e:
+            logger.error(f"Error subscribing: {e}")
     
     kws.on_connect = on_connect_subscribe
     
     try:
         kws.connect(threaded=True)
+        logger.info("Kite WebSocket connection initiated")
     except Exception as e:
         logger.error(f"Error connecting to Kite WebSocket: {e}")
+        logger.info("Starting mock data generation...")
+        # Start mock data generation if Kite fails
+        asyncio.create_task(generate_mock_data())
 
 @api_router.get("/")
 async def root():
