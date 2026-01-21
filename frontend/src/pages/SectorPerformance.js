@@ -54,8 +54,8 @@ const SectorPerformance = () => {
       };
     });
 
-    // Sort by performance (highest to lowest)
-    const sortedSectors = sectorsWithPerf.sort((a, b) => b.avg_change_pct - a.avg_change_pct);
+    // Sort by avg_rfactor (highest to lowest)
+    const sortedSectors = sectorsWithPerf.sort((a, b) => b.avg_rfactor - a.avg_rfactor);
     
     // Find max absolute value for scaling
     const maxValue = Math.max(...sortedSectors.map(s => Math.abs(s.avg_change_pct)), 1);
@@ -82,7 +82,10 @@ const SectorPerformance = () => {
             >
             </div>
           </div>
-          <div className="bar-label-bottom">{sector.sector}</div>
+          <div className="bar-label-bottom">
+            <div className="sector-label">{sector.sector}</div>
+            <div className="rfactor-label">R: {sector.avg_rfactor.toFixed(1)}</div>
+          </div>
         </div>
       );
     });
