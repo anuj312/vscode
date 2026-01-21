@@ -578,6 +578,25 @@
   border: 1px solid rgba(239, 68, 68, 0.4);
 }
 
+.volume-spike {
+  font-family: 'IBM Plex Mono', monospace;
+  font-weight: 600;
+  font-size: 0.875rem;
+}
+
+.volume-spike.spike-high {
+  color: #10b981;
+  text-shadow: 0 0 10px rgba(16, 185, 129, 0.5);
+}
+
+.volume-spike.spike-medium {
+  color: #fbbf24;
+}
+
+.volume-spike.spike-normal {
+  color: #94a3b8;
+}
+
 .loading {
   display: flex;
   align-items: center;
