@@ -249,7 +249,7 @@ def calculate_sector_analysis():
                 price_change = data['last_price'] - data['open_price']
                 price_change_pct = (price_change / data['open_price'] * 100) if data['open_price'] > 0 else 0
                 
-                rfactor = calculate_rfactor(data)
+                rfactor, volume_spike_pct = calculate_rfactor(data)
                 
                 stock_info = {
                     'symbol': symbol,
@@ -259,6 +259,7 @@ def calculate_sector_analysis():
                     'price_change_pct': price_change_pct,
                     'volume': data['volume'],
                     'rfactor': rfactor,
+                    'volume_spike_pct': volume_spike_pct,
                     'sector': sector_name
                 }
                 
