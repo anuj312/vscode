@@ -269,11 +269,14 @@ def calculate_sector_analysis():
         
         if sector_stocks:
             net_pressure = total_buying - total_selling
+            # Calculate average R-Factor for the sector
+            avg_rfactor = sum(s['rfactor'] for s in sector_stocks) / len(sector_stocks) if sector_stocks else 0
             sector_analysis[sector_name] = {
                 'sector': sector_name,
                 'total_buying': round(total_buying, 2),
                 'total_selling': round(total_selling, 2),
                 'net_pressure': round(net_pressure, 2),
+                'avg_rfactor': round(avg_rfactor, 2),
                 'stocks': sector_stocks,
                 'stock_count': len(sector_stocks)
             }
