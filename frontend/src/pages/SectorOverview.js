@@ -125,7 +125,7 @@ const SectorOverview = () => {
 
       <div className="histogram-section">
         <div className="section-header">
-          <h2 className="section-title">Sector Pressure Histogram</h2>
+          <h2 className="section-title">Sector Pressure Histogram (Sorted by Net Pressure)</h2>
           <div className="legend">
             <div className="legend-item">
               <span className="legend-color buying"></span>
@@ -137,7 +137,7 @@ const SectorOverview = () => {
             </div>
           </div>
         </div>
-        <div className="histograms-grid" data-testid="histograms-grid">
+        <div className="histograms-horizontal-container" data-testid="histograms-grid">
           {renderHistograms()}
         </div>
       </div>
