@@ -1,6 +1,7 @@
 import React from 'react';
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
-import Dashboard from './pages/Dashboard';
+import SectorOverview from './pages/SectorOverview';
+import SectorDetail from './pages/SectorDetail';
 import './App.css';
 
 function App() {
@@ -8,7 +9,8 @@ function App() {
     <div className="App dark">
       <BrowserRouter>
         <Routes>
-          <Route path="/" element={<Dashboard />} />
+          <Route path="/" element={<SectorOverview />} />
+          <Route path="/sector/:sectorName" element={<SectorDetail />} />
         </Routes>
       </BrowserRouter>
     </div>
