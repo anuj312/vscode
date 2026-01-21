@@ -131,7 +131,7 @@ const SectorOverview = () => {
 
       <div className="histogram-section">
         <div className="section-header">
-          <h2 className="section-title">Sector Pressure Histogram (Sorted by Net Pressure)</h2>
+          <h2 className="section-title">Sector Pressure Histogram (Sorted by R-Factor)</h2>
           <div className="legend">
             <div className="legend-item">
               <span className="legend-color buying"></span>
