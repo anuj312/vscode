@@ -363,7 +363,10 @@ async def get_market_data():
 async def startup():
     logger.info("Server starting...")
     
-    # Start Kite WebSocket in a thread
+    # Start mock data generation for demonstration
+    asyncio.create_task(generate_mock_data())
+    
+    # Start Kite WebSocket in a thread (will fall back to mock if fails)
     global kite_thread
     kite_thread = threading.Thread(target=start_kite_websocket, daemon=True)
     kite_thread.start()
