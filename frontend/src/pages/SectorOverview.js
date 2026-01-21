@@ -52,8 +52,8 @@ const SectorOverview = () => {
 
     const sectors = Object.values(marketData.sectors);
     
-    // Sort by net_pressure (highest to lowest)
-    const sortedSectors = sectors.sort((a, b) => b.net_pressure - a.net_pressure);
+    // Sort by avg_rfactor (highest to lowest)
+    const sortedSectors = sectors.sort((a, b) => b.avg_rfactor - a.avg_rfactor);
     
     const maxPressure = Math.max(...sectors.map(s => Math.abs(s.net_pressure)), 1);
 
@@ -61,6 +61,12 @@ const SectorOverview = () => {
       const isBuying = sector.net_pressure >= 0;
       const barWidth = (Math.abs(sector.net_pressure) / maxPressure) * 100;
       const normalizedWidth = Math.max(barWidth, 5); // Minimum 5% width
+      
+      const getRFactorColorClass = (rfactor) => {
+        if (rfactor >= 7) return 'rfactor-high';
+        if (rfactor >= 4) return 'rfactor-medium';
+        return 'rfactor-low';
+      };
 
       return (
         <div 
@@ -74,7 +80,7 @@ const SectorOverview = () => {
           </div>
           <div className="histogram-info">
             <div className="sector-name-label">{sector.sector}</div>
-            <div className="stock-count-label">{sector.stock_count} stocks</div>
+            <div className="stock-count-label">{sector.stock_count} stocks • R-Factor: <span className={getRFactorColorClass(sector.avg_rfactor)}>{sector.avg_rfactor.toFixed(1)}</span></div>
           </div>
           <div className="histogram-bar-horizontal-wrapper">
             <div 
